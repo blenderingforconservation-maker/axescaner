@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Medidor</string>
+
+    <string name="mode_distance">Distancia</string>
+    <string name="mode_area">Área</string>
+    <string name="mode_scan">Escanear</string>
+
+    <string name="hint_moving">Mueve despacio el teléfono</string>
+    <string name="hint_first_point">Apunta a una superficie y pulsa +</string>
+    <string name="hint_second_point">Pulsa + para el segundo punto</string>
+    <string name="hint_area_more">Añade al menos 3 puntos</string>
+
+    <string name="scan_start">Pulsa el botón rojo y mueve despacio el teléfono</string>
+    <string name="scan_recording">Escaneando… mueve despacio alrededor</string>
+    <string name="scan_ready">Pulsa compartir para guardar la nube (PLY) y el modelo (GLB)</string>
+    <string name="scan_no_depth">Este dispositivo no admite escaneo de profundidad</string>
+    <string name="scan_count">%1$d puntos</string>
+
+    <string name="action_add">Añadir punto</string>
+    <string name="action_undo">Deshacer</string>
+    <string name="action_clear">Borrar todo</string>
+    <string name="action_record">Grabar escaneo</string>
+    <string name="action_stop">Parar escaneo</string>
+    <string name="action_share">Guardar o compartir</string>
+
+    <string name="permission_title">Necesitamos la cámara</string>
+    <string name="permission_body">Se usa para ver el entorno y medir. Las imágenes no se guardan.</string>
+    <string name="permission_button">Permitir cámara</string>
+
+    <string name="unsupported_title">Este dispositivo no admite la medición AR</string>
+    <string name="unsupported_body">Necesita un teléfono o tableta compatible con ARCore.</string>
+
+    <string name="error_start">No se pudo iniciar la cámara AR.</string>
+    <string name="error_export">No se pudo guardar el escaneo.</string>
+</resources>
