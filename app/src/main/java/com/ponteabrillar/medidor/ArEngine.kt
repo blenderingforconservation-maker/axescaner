@@ -74,20 +74,23 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
                 configure(newSession)
                 if (cameraTextureId != 0) newSession.setCameraTextureName(cameraTextureId)
                 session = newSession
-            } catch (e: Exception) {
-                state.error.value = activity.getString(R.string.error_start)
+            } catch (e: Throwable) {
+                state.error.value = startError(e)
                 return
             }
         }
         try {
             session?.resume()
-        } catch (e: Exception) {
-            state.error.value = activity.getString(R.string.error_start)
+        } catch (e: Throwable) {
+            state.error.value = startError(e)
             return
         }
         state.error.value = null
         view.onResume()
     }
+
+    private fun startError(e: Throwable): String =
+        "${activity.getString(R.string.error_start)}\n${e.javaClass.simpleName}: ${e.message}"
 
     fun pause() {
         session?.pause()

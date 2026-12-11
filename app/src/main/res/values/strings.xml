@@ -33,4 +33,7 @@
 
     <string name="error_start">No se pudo iniciar la cámara AR.</string>
     <string name="error_export">No se pudo guardar el escaneo.</string>
+
+    <string name="crash_title">La app se cerró en el último intento. Este es el detalle:</string>
+    <string name="crash_continue">Continuar</string>
 </resources>

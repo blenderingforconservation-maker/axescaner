@@ -9,6 +9,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.*
@@ -32,13 +34,17 @@ class MainActivity : ComponentActivity() {
     private lateinit var engine: ArEngine
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Primero: registrar fallos y leer el del último intento, antes de cualquier otra cosa.
+        CrashLog.install(this)
+        val lastCrash = CrashLog.readAndClear(this)
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         state = MeasureState()
         engine = ArEngine(this, state)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Accent)) {
-                App(state, engine)
+                App(state, engine, lastCrash)
             }
         }
     }
@@ -50,9 +56,10 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun App(state: MeasureState, engine: ArEngine) {
+private fun App(state: MeasureState, engine: ArEngine, lastCrash: String?) {
     val context = LocalContext.current
 
+    var crashText by remember { mutableStateOf(lastCrash) }
     var hasCamera by remember {
         mutableStateOf(
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
@@ -63,12 +70,16 @@ private fun App(state: MeasureState, engine: ArEngine) {
         hasCamera = it
     }
     val arSupported = remember {
-        ArCoreApk.getInstance().checkAvailability(context) !=
+        runCatching { ArCoreApk.getInstance().checkAvailability(context) }
+            .getOrDefault(ArCoreApk.Availability.UNKNOWN_CHECKING) !=
             ArCoreApk.Availability.UNSUPPORTED_DEVICE_NOT_CAPABLE
     }
 
+    val crash = crashText
     Surface(Modifier.fillMaxSize()) {
         when {
+            crash != null -> CrashScreen(crash) { crashText = null }
+
             !arSupported -> InfoScreen(
                 title = stringResource(R.string.unsupported_title),
                 body = stringResource(R.string.unsupported_body),
@@ -84,6 +95,33 @@ private fun App(state: MeasureState, engine: ArEngine) {
             )
 
             else -> MeasureScreen(state, engine)
+        }
+    }
+}
+
+@Composable
+private fun CrashScreen(text: String, onContinue: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .padding(20.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.crash_title),
+            style = MaterialTheme.typography.titleMedium
+        )
+        Spacer(Modifier.height(12.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+        )
+        Spacer(Modifier.height(12.dp))
+        Button(onClick = onContinue, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.crash_continue))
         }
     }
 }
