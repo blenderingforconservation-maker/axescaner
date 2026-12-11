@@ -38,6 +38,7 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
     @Volatile private var session: Session? = null
     private var userRequestedInstall = true
     @Volatile private var cameraTextureId = 0
+    private var firstFrame = true
     private var bgProgram = 0
     private var bgPosAttr = 0
     private var bgTexAttr = 0
@@ -62,6 +63,7 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
     // ---- Ciclo de vida (llamado desde la pantalla según el estado de la Activity) ----
 
     fun resume() {
+        CrashLog.trace(activity, "resume")
         if (session == null) {
             try {
                 if (ArCoreApk.getInstance().requestInstall(activity, userRequestedInstall) ==
@@ -74,6 +76,7 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
                 configure(newSession)
                 if (cameraTextureId != 0) newSession.setCameraTextureName(cameraTextureId)
                 session = newSession
+                CrashLog.trace(activity, "session")
             } catch (e: Throwable) {
                 state.error.value = startError(e)
                 return
@@ -119,6 +122,7 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
     // ---- Renderizado (hilo GL) ----
 
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        CrashLog.trace(activity, "surface")
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         val tex = IntArray(1)
         GLES20.glGenTextures(1, tex, 0)
@@ -153,6 +157,10 @@ class ArEngine(private val activity: Activity, private val state: MeasureState) 
         }
 
         drawCameraBackground(frame)
+        if (firstFrame) {
+            firstFrame = false
+            CrashLog.trace(activity, "frame")
+        }
 
         val camera = frame.camera
         val tracking = camera.trackingState == TrackingState.TRACKING

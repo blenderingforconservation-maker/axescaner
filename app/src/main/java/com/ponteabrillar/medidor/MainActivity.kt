@@ -36,12 +36,16 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // Primero: registrar fallos y leer el del último intento, antes de cualquier otra cosa.
         CrashLog.install(this)
-        val lastCrash = CrashLog.readAndClear(this)
+        val lastCrash = listOfNotNull(CrashLog.readAndClear(this), CrashLog.previousRunTrace(this))
+            .joinToString("\n\n")
+            .ifEmpty { null }
+        CrashLog.trace(this, "onCreate")
 
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         state = MeasureState()
         engine = ArEngine(this, state)
+        CrashLog.trace(this, "engine")
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Accent)) {
                 App(state, engine, lastCrash)
